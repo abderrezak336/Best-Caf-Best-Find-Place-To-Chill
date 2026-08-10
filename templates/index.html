@@ -1,0 +1,252 @@
+{% extends 'base.html' %}
+{% block title %}Best Cafes - Find Your Perfect Work Spot{% endblock %}
+
+{% block content %}
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-glass fixed-top">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center" href="{{ url_for('home') }}">
+      <i class="fas fa-coffee me-2 text-gradient" style="font-size: 2rem;"></i>
+      <span class="text-gradient">Best Café</span>
+    </a>
+
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <i class="fas fa-bars text-white"></i>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto">
+        {% if current_user.is_authenticated %}
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('home') }}">
+              <i class="fas fa-home me-1"></i> Home
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('post_new_cafe') }}">
+              <i class="fas fa-plus me-1"></i> Add Café
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('all_cafes') }}">
+              <i class="fas fa-edit me-1"></i> Manage
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('logout') }}">
+              <i class="fas fa-sign-out-alt me-1"></i> Logout
+            </a>
+          </li>
+        {% else %}
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('home') }}">
+              <i class="fas fa-home me-1"></i> Home
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('post_new_cafe') }}">
+              <i class="fas fa-plus me-1"></i> Add Café
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('login') }}">
+              <i class="fas fa-sign-in-alt me-1"></i> Login
+            </a>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-6">
+        <div class="hero-content">
+          <h1 class="hero-title floating">
+            Discover Your
+            <span class="text-gradient">Perfect</span>
+            Work Space
+          </h1>
+          <p class="hero-subtitle">
+            Find cozy spots, hidden gems, and the best brews near you.
+            Whether you're looking for a quiet corner to work, a trendy hangout,
+            or the perfect cup of coffee, we've got you covered.
+          </p>
+          <div class="d-flex flex-wrap gap-3">
+            <button class="btn btn-gradient btn-lg pulse-glow">
+              <i class="fas fa-search me-2"></i>
+              Explore Cafés
+            </button>
+            <button class="btn btn-outline-light btn-lg">
+              <i class="fas fa-map-marker-alt me-2"></i>
+              Near Me
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6 text-center">
+        <div class="position-relative">
+          <img src="./static/assets/sticker.jpg" alt="Coffee" class="img-fluid floating"
+               style="max-width: 450px; border-radius: 25px; box-shadow: 0 20px 40px rgba(0,0,0,0.3);">
+          <div class="position-absolute top-0 start-0 w-100 h-100 rounded-4"
+               style="background: linear-gradient(45deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1)); backdrop-filter: blur(2px);"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section class="section-padding">
+  <div class="container">
+    <div class="row text-center mb-5">
+      <div class="col-12">
+        <h2 class="display-4 fw-bold mb-4" style="color: white;">
+          Why Choose <span class="text-gradient">Best Café</span>?
+        </h2>
+        <p class="lead" style="color: rgba(255, 255, 255, 0.8);">
+          We make finding your perfect workspace effortless
+        </p>
+      </div>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="text-center">
+          <div class="feature-icon">
+            <i class="fas fa-wifi"></i>
+          </div>
+          <h4 style="color: white;">Fast WiFi</h4>
+          <p style="color: rgba(255, 255, 255, 0.8);">
+            Find cafés with reliable high-speed internet for productive work sessions
+          </p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="text-center">
+          <div class="feature-icon">
+            <i class="fas fa-plug"></i>
+          </div>
+          <h4 style="color: white;">Power Outlets</h4>
+          <p style="color: rgba(255, 255, 255, 0.8);">
+            Never worry about battery life with cafés that have plenty of charging spots
+          </p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="text-center">
+          <div class="feature-icon">
+            <i class="fas fa-phone-volume"></i>
+          </div>
+          <h4 style="color: white;">Call Friendly</h4>
+          <p style="color: rgba(255, 255, 255, 0.8);">
+            Take important calls in comfortable, call-friendly environments
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Cafés List Section -->
+<section class="section-padding" id="cafes-section">
+  <div class="container">
+    <div class="row">
+      <div class="col-12 text-center mb-5">
+        <h2 class="display-4 fw-bold mb-4" style="color: white;">
+          Best Places To <span class="text-gradient">Work</span>
+        </h2>
+        <p class="lead mb-4" style="color: rgba(255, 255, 255, 0.8);">
+          Filter by your needs to find the perfect workspace
+        </p>
+
+        <!-- Filter Buttons -->
+        <div class="d-flex justify-content-center flex-wrap filter-buttons">
+          <button id="wifi-btn" type="button" class="filter-btn" data-bs-toggle="button" aria-pressed="false" onclick="sendButtonState('wifi')">
+            <i class="fas fa-wifi me-2"></i>WiFi
+          </button>
+          <button id="sockets-btn" type="button" class="filter-btn" data-bs-toggle="button" aria-pressed="false" onclick="sendButtonState('sockets')">
+            <i class="fas fa-plug me-2"></i>Power Outlets
+          </button>
+          <button id="calls-btn" type="button" class="filter-btn" data-bs-toggle="button" aria-pressed="false" onclick="sendButtonState('calls')">
+            <i class="fas fa-phone me-2"></i>Call Friendly
+          </button>
+          <button id="toilet-btn" type="button" class="filter-btn" data-bs-toggle="button" aria-pressed="false" onclick="sendButtonState('toilet')">
+            <i class="fas fa-restroom me-2"></i>Restroom
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cafés Grid -->
+    <div class="cafe-grid">
+      {% for cafe in places %}
+        <div class="cafe-card hover-lift"
+             style="background-image: url('{{ cafe['img_url'] }}');"
+             onclick="window.location.href='{{ url_for('show_cafe', cafe_id=cafe['id']) }}'">
+          <div class="cafe-card-content">
+            <h3 class="cafe-name">{{ cafe['name'] }}</h3>
+            <div class="cafe-location">
+              <i class="fas fa-map-marker-alt"></i>
+              {{ cafe['location'] }}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- CTA Section -->
+<section class="section-padding">
+  <div class="container">
+    <div class="row justify-content-center text-center">
+      <div class="col-lg-8">
+        <div class="glass-effect p-5">
+          <h2 class="display-5 fw-bold mb-4" style="color: white;">
+            Can't Find Your Favorite Café?
+          </h2>
+          <p class="lead mb-4" style="color: rgba(255, 255, 255, 0.9);">
+            Help the community by adding your favorite work-friendly café to our platform
+          </p>
+          <a href="{{ url_for('post_new_cafe') }}" class="btn btn-gradient btn-lg">
+            <i class="fas fa-plus me-2"></i>
+            Add a Café
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer-modern">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-md-6">
+        <div class="d-flex align-items-center">
+          <i class="fas fa-coffee me-3 text-gradient" style="font-size: 2.5rem;"></i>
+          <div>
+            <h5 style="color: white; margin: 0;">Best Café</h5>
+            <p style="color: rgba(255, 255, 255, 0.6); margin: 0;">Find your perfect workspace</p>
+          </div>
+        </div>
+        <p class="mt-3" style="color: rgba(255, 255, 255, 0.6);">
+          © 2024 Best Café. Discover amazing places to work.
+        </p>
+      </div>
+      <div class="col-md-6 text-md-end">
+        <div class="social-links">
+          <a href="#"><i class="fab fa-facebook-f"></i></a>
+          <a href="#"><i class="fab fa-instagram"></i></a>
+          <a href="#"><i class="fab fa-twitter"></i></a>
+          <a href="#"><i class="fab fa-linkedin"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+{% endblock %}
