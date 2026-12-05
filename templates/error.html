@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}{{ error.code }}{% endblock %}
+
+{% block content %}
+<section class="error-page wrap">
+  <div class="code">{{ error.code }}</div>
+  {% if error.code == 404 %}
+    <h1>This table's been cleared.</h1>
+    <p class="muted">The page you were looking for isn't here. Maybe the café closed?</p>
+  {% else %}
+    <h1>Something went wrong.</h1>
+    <p class="muted">{{ error.description }}</p>
+  {% endif %}
+  <p style="margin-top:2rem"><a class="btn" href="{{ url_for('home') }}">Back to the guide</a></p>
+</section>
+{% endblock %}

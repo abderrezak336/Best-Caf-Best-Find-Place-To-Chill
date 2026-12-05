@@ -1,0 +1,131 @@
+{# Shared by add.html and update.html. Expects: values, errors, action, submit_label, cancel_url #}
+{% from '_macros.html' import icon %}
+
+{% macro err(key) -%}
+  {% if errors.get(key) %}<div class="error-msg" id="{{ key }}-err">{{ icon('alert') }} {{ errors[key] }}</div>{% endif %}
+{%- endmacro %}
+
+{% macro field_attrs(key) -%}
+  id="{{ key }}" name="{{ key }}" {% if errors.get(key) %}aria-invalid="true" aria-describedby="{{ key }}-err"{% endif %}
+{%- endmacro %}
+
+<div class="wrap form-layout">
+  <form class="form-card" action="{{ action }}" method="post" id="cafe-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <fieldset class="fieldset">
+      <legend class="mono"><span class="num">1</span> The basics</legend>
+      <div class="fields">
+        <div class="field full {{ 'has-error' if errors.get('name') }}">
+          <label for="name">Café name</label>
+          <input class="input" type="text" {{ field_attrs('name') }} value="{{ values.get('name', '') }}" maxlength="250" required placeholder="e.g. Grind Shoreditch" autofocus>
+          {{ err('name') }}
+        </div>
+        <div class="field {{ 'has-error' if errors.get('loc') }}">
+          <label for="loc">Area</label>
+          <input class="input" type="text" {{ field_attrs('loc') }} value="{{ values.get('location', '') }}" list="area-list" required placeholder="e.g. Shoreditch">
+          {% if locations %}<datalist id="area-list">{% for l in locations %}<option value="{{ l }}">{% endfor %}</datalist>{% endif %}
+          {{ err('loc') }}
+        </div>
+        <div class="field {{ 'has-error' if errors.get('coffee_price') }}">
+          <label for="coffee_price">Black coffee price <span class="hint">(optional)</span></label>
+          <input class="input" type="text" {{ field_attrs('coffee_price') }} value="{{ values.get('coffee_price') or '' }}" maxlength="20" placeholder="£2.80">
+          {{ err('coffee_price') }}
+        </div>
+        <div class="field {{ 'has-error' if errors.get('seats') }}">
+          <label for="seats">Seats</label>
+          {% set current_seats = values.get('seats', '') %}
+          <select class="input" {{ field_attrs('seats') }} required>
+            <option value="" disabled {{ 'selected' if not current_seats }}>Roughly how many?</option>
+            {% if current_seats and current_seats not in SEAT_OPTIONS %}<option selected>{{ current_seats }}</option>{% endif %}
+            {% for opt in SEAT_OPTIONS %}<option value="{{ opt }}" {{ 'selected' if opt == current_seats }}>{{ opt }} seats</option>{% endfor %}
+          </select>
+          {{ err('seats') }}
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="fieldset">
+      <legend class="mono"><span class="num">2</span> Links</legend>
+      <div class="fields">
+        <div class="field full {{ 'has-error' if errors.get('img_url') }}">
+          <label for="img_url">Photo URL <span class="hint">(a direct link to an image)</span></label>
+          <input class="input" type="url" {{ field_attrs('img_url') }} value="{{ values.get('img_url', '') }}" required placeholder="https://…/photo.jpg">
+          {{ err('img_url') }}
+        </div>
+        <div class="field full {{ 'has-error' if errors.get('map_url') }}">
+          <label for="map_url">Google Maps link</label>
+          <input class="input" type="url" {{ field_attrs('map_url') }} value="{{ values.get('map_url', '') }}" required placeholder="https://maps.app.goo.gl/…">
+          {{ err('map_url') }}
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="fieldset">
+      <legend class="mono"><span class="num">3</span> What does it have?</legend>
+      <div class="toggles">
+        {% for key, (attr, label) in FEATURES.items() %}
+          <label class="toggle">
+            <input type="checkbox" name="{{ key }}" data-feature="{{ key }}" {{ 'checked' if values.get(attr) }}>
+            <span class="toggle-face">
+              <span class="amen no">{{ icon(key) }}</span>
+              <span>{{ label }}</span>
+              <span class="tick">{{ icon('check') }}</span>
+            </span>
+          </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <div class="form-actions">
+      <a class="btn btn-ghost" href="{{ cancel_url }}">Cancel</a>
+      <button class="btn btn-accent" type="submit">{{ submit_label }} {{ icon('arrow') }}</button>
+    </div>
+  </form>
+
+  <aside class="preview" aria-label="Live preview">
+    <p class="mono muted" style="margin:0 0 .9rem">Live preview</p>
+    <div class="card" id="preview">
+      <div class="card-media">
+        <img id="pv-img" src="{{ values.get('img_url', '') }}" alt="" referrerpolicy="no-referrer" onerror="this.style.opacity=0" onload="this.style.opacity=1">
+        <span class="card-price" id="pv-price" {% if not values.get('coffee_price') %}hidden{% endif %}>{{ values.get('coffee_price') or '' }}</span>
+      </div>
+      <div class="card-body">
+        <h3 class="card-title" id="pv-name">{{ values.get('name') or 'Your café' }}</h3>
+        <div class="card-loc">{{ icon('pin') }} <span id="pv-loc">{{ values.get('location') or 'Somewhere' }}</span></div>
+        <div class="card-foot">
+          <div class="amenities">
+            {% for key, (attr, label) in FEATURES.items() %}
+              <span class="amen {{ '' if values.get(attr) else 'no' }}" data-pv="{{ key }}">{{ icon(key) }}</span>
+            {% endfor %}
+          </div>
+          <span class="seats mono">{{ icon('seat') }} <span id="pv-seats">{{ values.get('seats') or '—' }}</span></span>
+        </div>
+      </div>
+    </div>
+    <p class="preview-note mono">This is how it will look in the guide.</p>
+  </aside>
+</div>
+
+<script>
+  (() => {
+    const $ = id => document.getElementById(id);
+    const bind = (input, fn) => $(input).addEventListener('input', fn);
+    bind('name', e => $('pv-name').textContent = e.target.value || 'Your café');
+    bind('loc', e => $('pv-loc').textContent = e.target.value || 'Somewhere');
+    bind('img_url', e => $('pv-img').src = e.target.value);
+    bind('coffee_price', e => { $('pv-price').textContent = e.target.value; $('pv-price').hidden = !e.target.value; });
+    $('seats').addEventListener('change', e => $('pv-seats').textContent = e.target.value);
+    document.querySelectorAll('[data-feature]').forEach(cb => {
+      const sync = () => document.querySelector(`[data-pv="${cb.dataset.feature}"]`).classList.toggle('no', !cb.checked);
+      cb.addEventListener('change', sync);
+    });
+    // Clear the error state on a field as soon as the user edits it.
+    document.querySelectorAll('.field.has-error .input').forEach(el =>
+      el.addEventListener('input', () => {
+        el.closest('.field').classList.remove('has-error');
+        el.removeAttribute('aria-invalid');
+        el.closest('.field').querySelector('.error-msg')?.remove();
+      }, { once: true }));
+  })();
+</script>

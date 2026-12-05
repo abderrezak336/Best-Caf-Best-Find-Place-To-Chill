@@ -1,518 +1,86 @@
+{% from '_macros.html' import icon %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}{% endblock %}</title>
-    {% block styles %}
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <style>
-      :root {
-        --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-        --accent-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-        --dark-gradient: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
-        --warm-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
-        --coffee-gradient: linear-gradient(135deg, #8B4513 0%, #D2691E 100%);
-        --glass-bg: rgba(255, 255, 255, 0.1);
-        --glass-border: rgba(255, 255, 255, 0.2);
-        --text-primary: #2d3748;
-        --text-secondary: #718096;
-        --shadow-soft: 0 10px 25px rgba(0,0,0,0.1);
-        --shadow-strong: 0 20px 40px rgba(0,0,0,0.2);
-      }
-
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-      }
-
-      body {
-        font-family: 'Inter', sans-serif;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        min-height: 100vh;
-        color: var(--text-primary);
-        overflow-x: hidden;
-      }
-
-      .glass-effect {
-        background: var(--glass-bg);
-        backdrop-filter: blur(20px);
-        border: 1px solid var(--glass-border);
-        border-radius: 20px;
-        box-shadow: var(--shadow-soft);
-      }
-
-      .animated-bg {
-        position: relative;
-        overflow: hidden;
-      }
-
-      .animated-bg::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
-        transform: translateX(-100%);
-        animation: shimmer 3s infinite;
-      }
-
-      @keyframes shimmer {
-        0% { transform: translateX(-100%); }
-        100% { transform: translateX(100%); }
-      }
-
-      .floating {
-        animation: float 6s ease-in-out infinite;
-      }
-
-      @keyframes float {
-        0%, 100% { transform: translateY(0px); }
-        50% { transform: translateY(-20px); }
-      }
-
-      .pulse-glow {
-        animation: pulseGlow 2s ease-in-out infinite alternate;
-      }
-
-      @keyframes pulseGlow {
-        from {
-          box-shadow: 0 0 20px rgba(102, 126, 234, 0.4);
-        }
-        to {
-          box-shadow: 0 0 30px rgba(102, 126, 234, 0.8), 0 0 40px rgba(102, 126, 234, 0.6);
-        }
-      }
-
-      .hover-lift {
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      }
-
-      .hover-lift:hover {
-        transform: translateY(-10px);
-        box-shadow: var(--shadow-strong);
-      }
-
-      .btn-gradient {
-        background: var(--primary-gradient);
-        border: none;
-        border-radius: 50px;
-        padding: 12px 30px;
-        color: white;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        transition: all 0.3s ease;
-        position: relative;
-        overflow: hidden;
-      }
-
-      .btn-gradient:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
-        color: white;
-      }
-
-      .btn-gradient::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: -100%;
-        width: 100%;
-        height: 100%;
-        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-        transition: left 0.5s;
-      }
-
-      .btn-gradient:hover::before {
-        left: 100%;
-      }
-
-      .section-padding {
-        padding: 80px 0;
-      }
-
-      .text-gradient {
-        background: var(--primary-gradient);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-      }
-
-      .card-modern {
-        background: rgba(255, 255, 255, 0.95);
-        backdrop-filter: blur(20px);
-        border-radius: 25px;
-        border: 1px solid rgba(255, 255, 255, 0.3);
-        overflow: hidden;
-        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        position: relative;
-      }
-
-      .card-modern::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 4px;
-        background: var(--primary-gradient);
-        transform: scaleX(0);
-        transition: transform 0.3s ease;
-      }
-
-      .card-modern:hover::before {
-        transform: scaleX(1);
-      }
-
-      .card-modern:hover {
-        transform: translateY(-15px) scale(1.02);
-        box-shadow: 0 25px 50px rgba(0,0,0,0.2);
-      }
-
-      .navbar-glass {
-        background: rgba(255, 255, 255, 0.1) !important;
-        backdrop-filter: blur(20px);
-        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-        transition: all 0.3s ease;
-      }
-
-      .navbar-brand {
-        font-family: 'Playfair Display', serif;
-        font-weight: 700;
-        font-size: 1.8rem;
-        color: white !important;
-      }
-
-      .nav-link {
-        color: rgba(255, 255, 255, 0.9) !important;
-        font-weight: 500;
-        transition: all 0.3s ease;
-        position: relative;
-      }
-
-      .nav-link:hover {
-        color: white !important;
-        transform: translateY(-2px);
-      }
-
-      .nav-link::after {
-        content: '';
-        position: absolute;
-        bottom: -5px;
-        left: 50%;
-        width: 0;
-        height: 2px;
-        background: var(--accent-gradient);
-        transition: all 0.3s ease;
-        transform: translateX(-50%);
-      }
-
-      .nav-link:hover::after {
-        width: 100%;
-      }
-
-      .hero-section {
-        min-height: 100vh;
-        display: flex;
-        align-items: center;
-        position: relative;
-        overflow: hidden;
-      }
-
-      .hero-content {
-        position: relative;
-        z-index: 2;
-      }
-
-      .hero-title {
-        font-family: 'Playfair Display', serif;
-        font-size: clamp(3rem, 8vw, 6rem);
-        font-weight: 700;
-        line-height: 1.1;
-        margin-bottom: 2rem;
-        color: white;
-        text-shadow: 0 10px 30px rgba(0,0,0,0.3);
-      }
-
-      .hero-subtitle {
-        font-size: 1.3rem;
-        color: rgba(255, 255, 255, 0.9);
-        margin-bottom: 2rem;
-        max-width: 600px;
-        line-height: 1.6;
-      }
-
-      .feature-icon {
-        width: 80px;
-        height: 80px;
-        border-radius: 50%;
-        background: var(--primary-gradient);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin: 0 auto 1.5rem;
-        font-size: 2rem;
-        color: white;
-        box-shadow: var(--shadow-soft);
-      }
-
-      .filter-buttons {
-        gap: 15px;
-        margin: 2rem 0;
-      }
-
-      .filter-btn {
-        background: rgba(255, 255, 255, 0.2);
-        backdrop-filter: blur(20px);
-        border: 2px solid rgba(255, 255, 255, 0.3);
-        border-radius: 50px;
-        padding: 12px 25px;
-        color: white;
-        font-weight: 600;
-        transition: all 0.3s ease;
-        position: relative;
-        overflow: hidden;
-      }
-
-      .filter-btn:hover,
-      .filter-btn.active {
-        background: rgba(255, 255, 255, 0.3);
-        border-color: rgba(255, 255, 255, 0.5);
-        color: white;
-        transform: translateY(-2px);
-        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-      }
-
-      .cafe-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-        gap: 2rem;
-        margin-top: 3rem;
-      }
-
-      .cafe-card {
-        position: relative;
-        border-radius: 25px;
-        overflow: hidden;
-        height: 400px;
-        cursor: pointer;
-        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        background-size: cover;
-        background-position: center;
-        background-repeat: no-repeat;
-      }
-
-      .cafe-card::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(135deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.7) 100%);
-        transition: all 0.3s ease;
-      }
-
-      .cafe-card:hover::before {
-        background: linear-gradient(135deg, rgba(102, 126, 234, 0.3) 0%, rgba(118, 75, 162, 0.7) 100%);
-      }
-
-      .cafe-card:hover {
-        transform: translateY(-15px) scale(1.03);
-        box-shadow: 0 25px 50px rgba(0,0,0,0.3);
-      }
-
-      .cafe-card-content {
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        padding: 2rem;
-        color: white;
-        z-index: 2;
-      }
-
-      .cafe-name {
-        font-family: 'Playfair Display', serif;
-        font-size: 1.8rem;
-        font-weight: 600;
-        margin-bottom: 0.5rem;
-        text-shadow: 0 2px 10px rgba(0,0,0,0.5);
-      }
-
-      .cafe-location {
-        display: flex;
-        align-items: center;
-        font-size: 1rem;
-        opacity: 0.9;
-        text-shadow: 0 2px 10px rgba(0,0,0,0.5);
-      }
-
-      .cafe-location i {
-        margin-right: 0.5rem;
-        color: #4facfe;
-      }
-
-      .footer-modern {
-        background: rgba(0, 0, 0, 0.8);
-        backdrop-filter: blur(20px);
-        padding: 3rem 0;
-        margin-top: 5rem;
-        border-top: 1px solid rgba(255, 255, 255, 0.1);
-      }
-
-      .social-links a {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 50px;
-        height: 50px;
-        border-radius: 50%;
-        background: rgba(255, 255, 255, 0.1);
-        color: white;
-        font-size: 1.2rem;
-        margin: 0 10px;
-        transition: all 0.3s ease;
-        backdrop-filter: blur(20px);
-      }
-
-      .social-links a:hover {
-        background: var(--primary-gradient);
-        transform: translateY(-5px);
-        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
-      }
-
-      @media (max-width: 768px) {
-        .hero-title {
-          font-size: 3rem;
-        }
-
-        .cafe-grid {
-          grid-template-columns: 1fr;
-          gap: 1.5rem;
-        }
-
-        .filter-buttons {
-          flex-wrap: wrap;
-          justify-content: center;
-        }
-
-        .section-padding {
-          padding: 60px 0;
-        }
-      }
-    </style>
-    {% endblock %}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A field guide to London cafés you can actually work from: Wi-Fi, sockets, calls and coffee prices.">
+  <title>{% block title %}Best Café{% endblock %} · Best Café</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%231d1813'/%3E%3Cpath d='M9 12h12v6a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4z' fill='%23f3ecdf'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..600,50;1,9..144,300..600,50&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
 </head>
 <body>
-  {% block content %}
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="{{ url_for('home') }}">
+        <span class="brand-mark">{{ icon('cup') }}</span>
+        <span>Best <em>Café</em></span>
+      </a>
+      <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav">{{ icon('menu') }}</button>
+      <nav class="nav" id="nav">
+        {% set ep = request.endpoint %}
+        <a href="{{ url_for('home') }}#cafes" {% if ep == 'home' %}aria-current="page"{% endif %}>Browse</a>
+        <a href="{{ url_for('random_cafe') }}">Surprise me</a>
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('all_cafes') }}" {% if ep in ('all_cafes', 'update_cafe') %}aria-current="page"{% endif %}>Manage</a>
+          <form action="{{ url_for('logout') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="linklike">Sign out</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('login') }}" {% if ep == 'login' %}aria-current="page"{% endif %}>Admin</a>
+        {% endif %}
+        <a class="btn btn-accent btn-nav" href="{{ url_for('post_new_cafe') }}">{{ icon('plus') }} Add a café</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block footer %}
+  <footer class="footer">
+    <div class="wrap mono">
+      <span>Best Café · A field guide to working from cafés</span>
+      <span><a href="{{ url_for('api_cafes') }}">JSON API</a> · Built with Flask</span>
+    </div>
+  </footer>
   {% endblock %}
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-  // Track the state of each button
-  let filters = {
-    wifi: 'off',
-    sockets: 'off',
-    calls: 'off',
-    toilet: 'off'
-  };
-
-  function sendButtonState(button) {
-    // Toggle the button state
-    const btnElement = document.getElementById(button + '-btn');
-    const isPressed = btnElement.getAttribute('aria-pressed') === 'true';
-
-    // Update the filter state
-    filters[button] = isPressed ? 'on' : 'off';
-
-    // Add visual feedback
-    btnElement.classList.toggle('active', isPressed);
-
-    // Send the state to the Flask server using fetch
-    fetch('/toggle', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ filters })
-    })
-    .then(response => response.json())
-    .then(data => {
-      // Update the cafe list with the filtered results
-      updateCafeList(data.cafes);
-    })
-    .catch(error => {
-      console.error('Error:', error);
-    });
-  }
-
-  function updateCafeList(cafes) {
-    const cafeGridContainer = document.querySelector('.cafe-grid');
-    cafeGridContainer.innerHTML = '';  // Clear the current cafe list
-
-    // Loop through the filtered cafes and add them to the DOM
-    cafes.forEach(cafe => {
-      const cafeCard = document.createElement('div');
-      cafeCard.className = 'cafe-card hover-lift';
-      cafeCard.style.backgroundImage = `url('${cafe.img_url}')`;
-      cafeCard.onclick = () => window.location.href = `/cafe/${cafe.id}`;
-
-      cafeCard.innerHTML = `
-        <div class="cafe-card-content">
-          <h3 class="cafe-name">${cafe.name}</h3>
-          <div class="cafe-location">
-            <i class="fas fa-map-marker-alt"></i>
-            ${cafe.location}
-          </div>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flashes" role="status">
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">
+          {{ icon('check' if category == 'success' else 'alert') }}
+          <span>{{ message }}</span>
+          <button type="button" aria-label="Dismiss">&times;</button>
         </div>
-      `;
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
 
-      cafeGridContainer.appendChild(cafeCard);
+  <script>
+    // Mobile nav
+    const toggle = document.querySelector('.nav-toggle');
+    const nav = document.getElementById('nav');
+    toggle.addEventListener('click', () => {
+      const open = nav.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open);
     });
-  }
 
-  // Navbar scroll effect
-  window.addEventListener('scroll', function() {
-    const navbar = document.querySelector('.navbar');
-    if (window.scrollY > 50) {
-      navbar.style.background = 'rgba(255, 255, 255, 0.2)';
-      navbar.style.backdropFilter = 'blur(30px)';
-    } else {
-      navbar.style.background = 'rgba(255, 255, 255, 0.1)';
-      navbar.style.backdropFilter = 'blur(20px)';
-    }
-  });
-
-  // Smooth scrolling for anchor links
-  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function (e) {
-      e.preventDefault();
-      const target = document.querySelector(this.getAttribute('href'));
-      if (target) {
-        target.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start'
-        });
-      }
+    // Flash messages: dismiss on click, fade out after a few seconds
+    document.querySelectorAll('.flash').forEach((el, i) => {
+      const close = () => { el.classList.add('hide'); setTimeout(() => el.remove(), 300); };
+      el.querySelector('button').addEventListener('click', close);
+      setTimeout(close, 5000 + i * 600);
     });
-  });
-
-  // Add loading animation
-  window.addEventListener('load', function() {
-    document.body.style.opacity = '0';
-    document.body.style.transition = 'opacity 0.5s ease-in-out';
-    setTimeout(() => {
-      document.body.style.opacity = '1';
-    }, 100);
-  });
-</script>
-
+  </script>
+  {% block scripts %}{% endblock %}
 </body>
 </html>
