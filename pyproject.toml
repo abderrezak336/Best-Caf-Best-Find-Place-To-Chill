@@ -1,0 +1,23 @@
+[project]
+name = "best-cafe"
+version = "1.0.0"
+description = "Find laptop-friendly cafés: a Flask app with a read-only JSON API."
+requires-python = ">=3.10"
+license = { text = "MIT" }
+
+[tool.ruff]
+target-version = "py310"
+line-length = 110
+extend-exclude = ["venv", "instance"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+exclude = ["venv/", "tests/"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

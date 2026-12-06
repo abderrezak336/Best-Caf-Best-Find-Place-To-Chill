@@ -1,23 +1,38 @@
+"""Best Café: a small Flask app for finding laptop-friendly cafés.
+
+Public visitors can browse, filter and suggest cafés. Signed-in admins can edit
+and remove them. A read-only JSON API exposes the same data.
+
+Run locally:   flask --app main run --debug
+Create admin:  flask --app main create-admin you@example.com
+"""
+
 import os
 import secrets
 from urllib.parse import urlparse
 
 import click
-from flask import (Flask, abort, flash, jsonify, redirect, render_template,
-                   request, session, url_for)
-from flask_login import (LoginManager, UserMixin, current_user, login_required,
-                         login_user, logout_user)
+from dotenv import load_dotenv
+from flask import Flask, abort, flash, jsonify, redirect, render_template, request, session, url_for
+from flask_login import LoginManager, UserMixin, current_user, login_required, login_user, logout_user
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
 
+# ---------------------------------------------------------------- config
+
+# Loads a local .env file if present (the Flask CLI does this too; `python main.py` doesn't).
+load_dotenv()
+
 app = Flask(__name__)
+# Without SECRET_KEY a random key is generated per process: fine for local dev, but every
+# restart signs users out, and multiple workers would reject each other's sessions/CSRF tokens.
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL", "sqlite:///cafes.db")
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
-app.json.sort_keys = False
+app.json.sort_keys = False  # type: ignore[attr-defined]  # DefaultJSONProvider attr; keep API field order
 
 db = SQLAlchemy()
 db.init_app(app)
@@ -39,7 +54,8 @@ SEAT_OPTIONS = ["0-10", "10-20", "20-30", "30-40", "40-50", "50+"]
 
 # ---------------------------------------------------------------- models
 
-class Cafe(db.Model):
+
+class Cafe(db.Model):  # type: ignore[name-defined]  # Flask-SQLAlchemy 3.0 db.Model is untyped
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(250), unique=True, nullable=False)
     map_url = db.Column(db.String(500), nullable=False)
@@ -61,12 +77,15 @@ class Cafe(db.Model):
         return sum(bool(getattr(self, attr)) for attr, _ in FEATURES.values())
 
 
-class User(UserMixin, db.Model):
+class User(UserMixin, db.Model):  # type: ignore[name-defined]
+    """An admin account. Created only via the `create-admin` CLI command; there is no sign-up."""
+
     id = db.Column(db.Integer, primary_key=True)
     email = db.Column(db.String(100), unique=True)
     password = db.Column(db.String(500))
 
 
+# No migrations: tables are created on first import if they don't exist yet.
 with app.app_context():
     db.create_all()
 
@@ -78,7 +97,9 @@ def load_user(user_id):
 
 # ---------------------------------------------------------------- security helpers
 
+
 def csrf_token():
+    """Per-session token, rendered into every form and checked by csrf_protect()."""
     if "_csrf" not in session:
         session["_csrf"] = secrets.token_urlsafe(32)
     return session["_csrf"]
@@ -89,6 +110,7 @@ app.jinja_env.globals["csrf_token"] = csrf_token
 
 @app.before_request
 def csrf_protect():
+    """Reject state-changing requests that don't echo the session's CSRF token."""
     if request.method in ("POST", "PUT", "PATCH", "DELETE"):
         token = request.form.get("csrf_token") or request.headers.get("X-CSRF-Token")
         if not token or not secrets.compare_digest(token, session.get("_csrf", "")):
@@ -99,8 +121,11 @@ def is_safe_next(target):
     """Only allow redirects back into this site after login."""
     if not target:
         return False
+    # Browsers treat a backslash like "/", so "/\evil.com" would act as "//evil.com".
+    if "\\" in target or not target.startswith("/") or target.startswith("//"):
+        return False
     parsed = urlparse(target)
-    return not parsed.scheme and not parsed.netloc and target.startswith("/")
+    return not parsed.scheme and not parsed.netloc
 
 
 def is_http_url(value):
@@ -109,6 +134,7 @@ def is_http_url(value):
 
 
 # ---------------------------------------------------------------- data helpers
+
 
 def query_cafes(args):
     """Build a café query from request args: ?q=, ?loc=, and feature flags (?wifi=1 ...)."""
@@ -157,6 +183,18 @@ def parse_cafe_form(form):
     return values, errors
 
 
+def all_cafes_by_name():
+    return db.session.execute(db.select(Cafe).order_by(Cafe.name)).scalars().all()
+
+
+def random_cafe_or_none():
+    return db.session.execute(db.select(Cafe).order_by(func.random()).limit(1)).scalar()
+
+
+def user_by_email(email):
+    return db.session.execute(db.select(User).where(func.lower(User.email) == email)).scalar()
+
+
 def name_taken(name, exclude_id=None):
     query = db.select(Cafe.id).where(func.lower(Cafe.name) == name.lower())
     if exclude_id is not None:
@@ -175,26 +213,30 @@ def inject_globals():
 
 # ---------------------------------------------------------------- pages
 
+
 @app.route("/")
 def home():
-    cafes = db.session.execute(db.select(Cafe).order_by(Cafe.name)).scalars().all()
+    cafes = all_cafes_by_name()
     counts = {key: sum(1 for c in cafes if getattr(c, attr)) for key, (attr, _) in FEATURES.items()}
-    return render_template("index.html", cafes=cafes, counts=counts, locations=all_locations(),
-                           q=request.args.get("q", ""))
+    return render_template(
+        "index.html", cafes=cafes, counts=counts, locations=all_locations(), q=request.args.get("q", "")
+    )
 
 
 @app.route("/cafe/<int:cafe_id>")
 def show_cafe(cafe_id):
     cafe = db.get_or_404(Cafe, cafe_id)
-    nearby = db.session.execute(
-        db.select(Cafe).where(Cafe.location == cafe.location, Cafe.id != cafe.id).limit(3)
-    ).scalars().all()
+    nearby = (
+        db.session.execute(db.select(Cafe).where(Cafe.location == cafe.location, Cafe.id != cafe.id).limit(3))
+        .scalars()
+        .all()
+    )
     return render_template("cafe.html", cafe=cafe, nearby=nearby)
 
 
 @app.route("/random")
 def random_cafe():
-    cafe = db.session.execute(db.select(Cafe).order_by(func.random()).limit(1)).scalar()
+    cafe = random_cafe_or_none()
     if not cafe:
         return redirect(url_for("home"))
     return redirect(url_for("show_cafe", cafe_id=cafe.id))
@@ -218,8 +260,9 @@ def post_new_cafe():
             else:
                 flash(f"Thanks! {cafe.name} is now on the list.", "success")
                 return redirect(url_for("show_cafe", cafe_id=cafe.id))
-    return render_template("add.html", values=values, errors=errors,
-                           locations=all_locations()), 400 if errors else 200
+    return render_template(
+        "add.html", values=values, errors=errors, locations=all_locations()
+    ), 400 if errors else 200
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -230,7 +273,7 @@ def login():
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
-        user = db.session.execute(db.select(User).where(func.lower(User.email) == email)).scalar()
+        user = user_by_email(email)
         if not user or not check_password_hash(user.password, password):
             # One message for both cases so the form doesn't reveal which emails exist.
             flash("That email and password don't match.", "error")
@@ -252,7 +295,7 @@ def logout():
 @app.route("/all_cafes")
 @login_required
 def all_cafes():
-    cafes = db.session.execute(db.select(Cafe).order_by(Cafe.name)).scalars().all()
+    cafes = all_cafes_by_name()
     return render_template("modifie.html", cafes=cafes)
 
 
@@ -288,6 +331,7 @@ def delete_cafe(cafe_id):
 
 # ---------------------------------------------------------------- JSON API (read-only)
 
+
 @app.route("/api/cafes")
 def api_cafes():
     """List cafés. Filters: ?q=text  ?loc=Area  ?wifi=1 ?sockets=1 ?calls=1 ?toilet=1"""
@@ -305,7 +349,7 @@ def api_cafe(cafe_id):
 
 @app.route("/api/cafes/random")
 def api_random():
-    cafe = db.session.execute(db.select(Cafe).order_by(func.random()).limit(1)).scalar()
+    cafe = random_cafe_or_none()
     if not cafe:
         return jsonify(error="No cafés yet."), 404
     return jsonify(cafe=cafe.to_dict())
@@ -322,6 +366,7 @@ def search():
 
 # ---------------------------------------------------------------- errors
 
+
 @app.errorhandler(400)
 @app.errorhandler(404)
 @app.errorhandler(405)
@@ -333,13 +378,14 @@ def handle_error(error):
 
 # ---------------------------------------------------------------- CLI
 
+
 @app.cli.command("create-admin")
 @click.argument("email")
 @click.password_option()
 def create_admin(email, password):
     """Create an admin account, or reset its password: flask --app main create-admin you@example.com"""
     email = email.strip().lower()
-    user = db.session.execute(db.select(User).where(func.lower(User.email) == email)).scalar()
+    user = user_by_email(email)
     hashed = generate_password_hash(password)
     if user:
         user.password = hashed
